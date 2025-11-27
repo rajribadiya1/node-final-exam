@@ -1,0 +1,164 @@
+<%- include('header', { title: 'All Blogs' , page: 'blogs' }) %>
+
+    <!-- Custom CSS for consistent card image height -->
+    <style>
+        .card-img-fixed-blogs-page {
+            height: 200px;
+            /* adjust as needed */
+            object-fit: cover;
+        }
+    </style>
+
+    <!-- Page Header -->
+    <section class="py-5 text-center bg-dark text-white">
+        <div class="container">
+            <h1 class="fw-bold mb-2">All Blogs</h1>
+            <p>Explore our collection of stories and insights</p>
+        </div>
+    </section>
+    <!-- Filter Bar -->
+    <section class="py-3 border-bottom bg-light">
+        <div class="container">
+            <div class="row align-items-center g-3">
+                <div class="col-md-4">
+                    <select class="form-select" id="categoryFilter">
+                        <option value="">All Categories</option>
+                        <option value="technology">Technology</option>
+                        <option value="lifestyle">Lifestyle</option>
+                        <option value="business">Business</option>
+                        <option value="design">Design</option>
+                        <option value="travel">Travel</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" id="sortFilter">
+                        <option value="latest">Latest</option>
+                        <option value="oldest">Oldest</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" class="form-control border-start-0" id="searchInput"
+                            placeholder="Search blogs...">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Blogs Grid -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row g-4" id="blogsContainer">
+                <% blogs.forEach(blog=> { %>
+                  <div class="col-md-4 blog-card" 
+                        data-category="<%= blog.blogCategory.toLowerCase() %>"
+                        data-title="<%= blog.blogTitle.toLowerCase() %>"
+                        data-content="<%= blog.blogContent.toLowerCase() %>"
+                        data-date="<%= new Date(blog.createdAt).getTime() %>">
+                            <div class="card h-100 shadow-sm border-0">
+                            <img src="<%= blog.blogImage %>" class="card-img-top card-img-fixed-blogs-page"
+                                alt="<%= blog.blogTitle %>">
+            <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <% 
+                    let badgeClass = '';
+                    switch(blog.blogCategory.toLowerCase()){
+                        case 'technology': badgeClass = 'primary'; break;
+                        case 'lifestyle': badgeClass = 'success'; break;
+                        case 'business': badgeClass = 'warning'; break;
+                        case 'design': badgeClass = 'info'; break;
+                        case 'travel': badgeClass = 'danger'; break;
+                        case 'food': badgeClass = 'secondary'; break;
+                        case 'health': badgeClass = 'dark'; break;
+                        case 'education': badgeClass = 'light text-dark'; break;
+                        default: badgeClass = 'primary'; 
+                    }
+                %>
+                <span class="badge bg-<%= badgeClass %> text-capitalize">
+                    <%= blog.blogCategory %>
+                </span>
+                <small class="text-muted">
+                    <%= new Date(blog.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+                </small>
+            </div>
+            <h5 class="card-title">
+                <%= blog.blogTitle %>
+            </h5>
+            <p class="card-text text-muted">
+                <%= blog.blogContent.split(" ").slice(0,10).join(" ") %>
+            </p>
+        </div>
+        <div class="card-footer bg-transparent border-0 d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2"
+                    style="width:32px;height:32px;">
+                    <%= blog.shortName %>
+                </div>
+                <small class="text-muted">
+                    <%= blog.authorName %>
+                </small>
+            </div>
+            <a href="/blog/<%= blog._id %>" class="btn btn-sm btn-outline-primary">Read More</a>
+        </div>
+    </div>
+</div>
+
+                    <% }) %>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <%- include('footer') %>
+
+        <!-- JS for filters -->
+        <script>
+            const categoryFilter = document.getElementById('categoryFilter');
+            const sortFilter = document.getElementById('sortFilter');
+            const searchInput = document.getElementById('searchInput');
+            const blogsContainer = document.getElementById('blogsContainer');
+
+            function filterBlogs() {
+                const category = categoryFilter.value.toLowerCase();
+                const search = searchInput.value.toLowerCase();
+                const sort = sortFilter.value;
+
+                let blogs = Array.from(document.querySelectorAll('.blog-card'));
+
+                // Filter by category & search
+                blogs.forEach(blog => {
+                    const blogCategory = blog.dataset.category;
+                    const blogTitle = blog.dataset.title;
+                    const blogContent = blog.dataset.content;
+                    let show = true;
+
+                    if (category && blogCategory !== category) show = false;
+                    if (search && !blogTitle.includes(search) && !blogContent.includes(search)) show = false;
+
+                    blog.style.display = show ? '' : 'none';
+                });
+
+                // Sort visible blogs
+                const visibleBlogs = blogs.filter(blog => blog.style.display !== 'none');
+
+                visibleBlogs.sort((a, b) => {
+                    const dateA = parseInt(a.dataset.date);
+                    const dateB = parseInt(b.dataset.date);
+                    if (sort === 'latest') return dateB - dateA;
+                    if (sort === 'oldest') return dateA - dateB;
+                    return 0;
+                });
+
+                // Append sorted blogs
+                visibleBlogs.forEach(blog => blogsContainer.appendChild(blog));
+            }
+
+            // Event listeners
+            categoryFilter.addEventListener('change', filterBlogs);
+            sortFilter.addEventListener('change', filterBlogs);
+            searchInput.addEventListener('input', filterBlogs);
+        </script>

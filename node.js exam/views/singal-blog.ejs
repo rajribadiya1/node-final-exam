@@ -1,0 +1,141 @@
+<%- include('header', { title: 'Blog' , page: 'single-blog' }) %>
+
+    <!-- Blog Content -->
+    <article class="py-5 bg-light">
+        <div class="container">
+            <!-- Blog Header (kept left-aligned as before) -->
+            <div class="mb-5">
+                <span class="badge bg-gradient-primary mb-2">
+                    <%= blogData.blogCategory %>
+                </span>
+                <h1 class="fw-bold mb-3" style="font-size:2rem;">
+                    <%= blogData.blogTitle %>
+                </h1>
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <!-- Author -->
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+                            style="width:50px; height:50px; font-weight:bold; font-size:1rem;">
+                            <%= blogData.shortName %>
+                        </div>
+                        <div>
+                            <div class="fw-semibold" style="font-size:1rem;">
+                                <%= blogData.authorName %>
+                            </div>
+                            <small class="text-muted" style="font-size:0.85rem;">Published on <%=
+                                    blogData.createdAt.toDateString() %></small>
+                        </div>
+                    </div>
+                    <!-- Likes -->
+                    <!-- <button class="btn btn-outline-danger d-flex align-items-center gap-1" id="likeBtn"
+                        onclick="toggleLike()" style="font-size:0.85rem;">
+                        <i class="bi bi-heart" id="likeIcon"></i> <span id="likeCount">
+                            <%= blogData.likes || 0 %>
+                        </span> Likes
+                    </button> -->
+                </div>
+            </div>
+
+            <!-- Featured Image (centered, fully visible) -->
+            <div class="mb-5 text-center">
+                <img src="<%= blogData.blogImage %>" class="img-fluid rounded shadow-lg main-blog-img"
+                    alt="<%= blogData.blogTitle %>">
+            </div>
+
+            <!-- Blog Content (centered block, left-aligned text) -->
+            <div class="blog-content mx-auto" style="font-size:0.95rem; line-height:1.7; max-width:1000px;">
+                <%- blogData.blogContent %>
+            </div>
+        </div>
+    </article>
+
+    <!-- Related Blogs Section (unchanged) -->
+    <section class="py-5 bg-white">
+        <div class="container">
+            <h2 class="fw-bold mb-4" style="font-size:1.5rem;">Related Blogs</h2>
+            <div class="row g-4">
+                <% const relatedBlogs=[ {
+                    img: "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?w=500&h=300&fit=crop" ,
+                    category:"Design", title:"The Art of Minimalist Design", author:"Sarah Brown", initials:"SB",
+                    link:"blog.html", badge:"bg-gradient-info" }, {
+                    img: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=500&h=300&fit=crop" ,
+                    category:"Technology", title:"The Future of Artificial Intelligence", author:"David Rodriguez",
+                    initials:"DR", link:"blog.html", badge:"bg-gradient-primary" }, {
+                    img: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=500&h=300&fit=crop" ,
+                    category:"Business", title:"Building a Successful Startup", author:"Michael Johnson", initials:"MJ",
+                    link:"blog.html", badge:"bg-gradient-warning" }, ]; %>
+
+                    <% relatedBlogs.forEach(blog=> { %>
+                        <div class="col-md-4">
+                            <div class="card h-100 shadow-sm border-0 blog-card-hover">
+                                <img src="<%= blog.img %>" class="card-img-top rounded-top" alt="<%= blog.title %>">
+                                <div class="card-body">
+                                    <span class="badge <%= blog.badge %> mb-2">
+                                        <%= blog.category %>
+                                    </span>
+                                    <h5 class="card-title" style="font-size:1rem;">
+                                        <%= blog.title %>
+                                    </h5>
+                                    <p class="card-text" style="font-size:0.9rem;">Lorem ipsum dolor sit amet,
+                                        consectetur adipiscing elit.</p>
+                                </div>
+                                <div
+                                    class="card-footer d-flex justify-content-between align-items-center bg-white border-0">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center"
+                                            style="width:35px; height:35px; font-size:0.8rem;">
+                                            <%= blog.initials %>
+                                        </div>
+                                        <small class="text-muted" style="font-size:0.8rem;">
+                                            <%= blog.author %>
+                                        </small>
+                                    </div>
+                                    <a href="<%= blog.link %>" class="btn btn-sm btn-outline-primary"
+                                        style="font-size:0.8rem;">Read More</a>
+                                </div>
+                            </div>
+                        </div>
+                        <% }) %>
+            </div>
+        </div>
+    </section>
+
+    <%- include('footer') %>
+
+
+        <style>
+            /* Main blog image - fully visible */
+            .main-blog-img {
+                width: 100%;
+                max-width: 800px;
+                height: auto;
+            }
+
+            /* Center blog content */
+            .blog-content {
+                margin-top: 2rem;
+            }
+
+            /* Professional Blog Card Hover */
+            .blog-card-hover {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+
+            .blog-card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.15);
+            }
+
+            /* Gradient Badges */
+            .bg-gradient-primary {
+                background: linear-gradient(45deg, #0d6efd, #6610f2);
+            }
+
+            .bg-gradient-info {
+                background: linear-gradient(45deg, #0dcaf0, #20c997);
+            }
+
+            .bg-gradient-warning {
+                background: linear-gradient(45deg, #ffc107, #fd7e14);
+            }
+        </style>

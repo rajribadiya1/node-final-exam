@@ -1,0 +1,128 @@
+<%- include('header', { title: 'Create Blog' , page: 'create-blog' }) %>
+
+    <!-- Create Blog Section -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="row g-4">
+                <!-- Form Section -->
+                <div class="col-lg-6">
+                    <div class="card shadow-sm p-4">
+                        <h3 class="fw-bold mb-4">Blog Details</h3>
+
+                        <form id="createBlogForm" method="post" action="/blogs_store/new_blog_added"
+                            enctype="multipart/form-data">
+                            <div class="mb-3">
+                                <label for="blogTitle" class="form-label fw-semibold">Blog Title</label>
+                                <input type="text" class="form-control" id="blogTitle" name="blogTitle"
+                                    placeholder="Enter your blog title" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="blogCategory" class="form-label fw-semibold">Category</label>
+                                <select class="form-select" id="blogCategory" name="blogCategory" required>
+                                    <option value="">Select a category</option>
+                                    <option value="Technology">Technology</option>
+                                    <option value="Lifestyle">Lifestyle</option>
+                                    <option value="Business">Business</option>
+                                    <option value="Design">Design</option>
+                                    <option value="Travel">Travel</option>
+                                    <option value="Food">Food</option>
+                                    <option value="Health">Health</option>
+                                    <option value="Education">Education</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="blogImage" class="form-label fw-semibold">Featured Image</label>
+                                <input type="file" class="form-control" id="blogImage" name="blogImage"
+                                    accept="image/*">
+                                <small class="text-muted">Upload a cover image for your blog</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="blogContent" class="form-label fw-semibold">Blog Content</label>
+                                <textarea class="form-control" id="blogContent" name="blogContent" rows="12"
+                                    placeholder="Write your blog content here..." required></textarea>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <a href="/" class="btn btn-outline-secondary px-4">Cancel</a>
+                                <button type="submit" class="btn btn-primary px-4">Publish Blog</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Live Preview Section -->
+                <div class="col-lg-6">
+                    <div class="card shadow-sm p-4 sticky-top" style="top:80px;z-index: 999;">
+                        <h3 class="fw-bold mb-4">Live Preview</h3>
+                        <div id="previewContainer">
+                            <div id="previewImage" class="mb-3 text-center">
+                                <div class="bg-secondary text-white d-flex align-items-center justify-content-center"
+                                    style="height:200px;">
+                                    <i class="bi bi-image fs-2"></i>
+                                    <p class="ms-2 mb-0">Image preview will appear here</p>
+                                </div>
+                            </div>
+                            <span id="previewCategory" class="badge bg-secondary mb-2">Category</span>
+                            <h2 id="previewTitle" class="fw-bold mb-3">Your blog title will appear here</h2>
+                            <div id="previewContent" class="preview-content text-muted">
+                                <p>Your blog content will appear here as you type...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <%- include('footer') %>
+
+        <script>
+            const blogTitle = document.getElementById('blogTitle');
+            const blogCategory = document.getElementById('blogCategory');
+            const blogContent = document.getElementById('blogContent');
+            const blogImage = document.getElementById('blogImage');
+
+            const previewTitle = document.getElementById('previewTitle');
+            const previewCategory = document.getElementById('previewCategory');
+            const previewContent = document.getElementById('previewContent');
+            const previewImage = document.getElementById('previewImage');
+
+            // Update title
+            blogTitle.addEventListener('input', () => {
+                previewTitle.textContent = blogTitle.value || 'Your blog title will appear here';
+            });
+
+            // Update category
+            blogCategory.addEventListener('change', () => {
+                const val = blogCategory.value;
+                previewCategory.textContent = val || 'Category';
+                previewCategory.className = 'badge mb-2 ' + (val ? 'bg-primary' : 'bg-secondary');
+            });
+
+            // Update content
+            blogContent.addEventListener('input', () => {
+                const val = blogContent.value;
+                previewContent.innerHTML = val ? val.replace(/\n/g, '<br>') : '<p>Your blog content will appear here as you type...</p>';
+            });
+
+            // Update image
+            blogImage.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        previewImage.innerHTML = `<img src="${e.target.result}" class="img-fluid rounded shadow-sm" alt="Blog Image">`;
+                    }
+                    reader.readAsDataURL(file);
+                } else {
+                    previewImage.innerHTML = `<div class="bg-secondary text-white d-flex align-items-center justify-content-center"
+                         style="height:200px;">
+                          <i class="bi bi-image fs-2"></i>
+                          <p class="ms-2 mb-0">Image preview will appear here</p>
+                        </div>`;
+                }
+            });
+        </script>

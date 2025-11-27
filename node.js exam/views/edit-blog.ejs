@@ -1,0 +1,159 @@
+<%- include('header', { title: 'Edit Blog' , page: 'edit-blog' }) %>
+    <style>
+        .image-fixed {
+            margin: 0 auto !important;
+            max-height: 300px !important;
+            object-fit: cover;
+            display: flex;
+           align-self: center;
+        }
+    </style>
+
+    <!-- Edit Form & Live Preview -->
+    <section class="create-section py-5">
+        <div class="container">
+            <div class="create-layout row g-4">
+                <!-- Form Section -->
+                <div class="create-form col-lg-6">
+                    <div class="form-card p-4 shadow-sm rounded">
+                        <h3 class="fw-bold mb-4">Edit Blog Details</h3>
+                        <form id="editBlogForm" action="/blogs_store/edited_blog/<%= blog._id %>" method="POST"
+                            enctype="multipart/form-data">
+                            <div class="mb-3">
+                                <label for="blogTitle" class="form-label fw-semibold">Blog Title</label>
+                                <input type="text" class="form-control" id="blogTitle" name="blogTitle"
+                                    value="<%= blog.blogTitle %>" placeholder="Enter your blog title" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="blogCategory" class="form-label fw-semibold">Category</label>
+                                <select class="form-select" id="blogCategory" name="blogCategory" required>
+                                    <option value="">Select a category</option>
+                                    <option value="technology" <%=blog.blogCategory.toLowerCase()==='technology'
+                                        ? 'selected' : '' %>>Technology</option>
+                                    <option value="lifestyle" <%=blog.blogCategory.toLowerCase()==='lifestyle'
+                                        ? 'selected' : '' %>>Lifestyle</option>
+                                    <option value="business" <%=blog.blogCategory.toLowerCase()==='business'
+                                        ? 'selected' : '' %>>Business</option>
+                                    <option value="design" <%=blog.blogCategory.toLowerCase()==='design' ? 'selected'
+                                        : '' %>>Design</option>
+                                    <option value="travel" <%=blog.blogCategory.toLowerCase()==='travel' ? 'selected'
+                                        : '' %>>Travel</option>
+                                    <option value="food" <%=blog.blogCategory.toLowerCase()==='food' ? 'selected' : ''
+                                        %>>Food</option>
+                                    <option value="health" <%=blog.blogCategory.toLowerCase()==='health' ? 'selected'
+                                        : '' %>>Health</option>
+                                    <option value="education" <%=blog.blogCategory.toLowerCase()==='education'
+                                        ? 'selected' : '' %>>Education</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="blogImage" class="form-label fw-semibold">Featured Image</label>
+                                <input type="file" class="form-control" id="blogImage" name="blogImage"
+                                    accept="image/*">
+                                <small class="text-muted">Upload a cover image for your blog (optional)</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="blogContent" class="form-label fw-semibold">Blog Content</label>
+                                <textarea class="form-control" id="blogContent" name="blogContent" rows="12"
+                                    required><%= blog.blogContent %></textarea>
+                            </div>
+
+                            <div class="form-buttons d-flex gap-2">
+                                <button type="submit" class="btn btn-primary px-4">Update Blog</button>
+                                <a href="/user/dashboard" class="btn btn-outline-secondary px-4">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Live Preview Section -->
+                <div class="preview-section col-lg-6">
+                    <div class="preview-sticky">
+                        <div class="form-card p-4 shadow-sm rounded">
+                            <h3 class="fw-bold mb-4">Live Preview</h3>
+                            <div class="preview-container">
+                                <div id="previewImage" class="preview-image mb-3">
+                                    <% if(blog.blogImage){ %>
+                                        <img src="/<%= blog.blogImage %>" class="img-fluid rounded  image-fixed"
+                                            alt="Blog Image">
+                                        <% } else { %>
+                                            <div class="preview-placeholder text-center py-5 border rounded">
+                                                <i class="bi bi-image fs-2"></i>
+                                                <p>Image preview will appear here</p>
+                                            </div>
+                                            <% } %>
+                                </div>
+                                <span id="previewCategory" class="badge bg-secondary mb-2">
+                                    <%= blog.blogCategory %>
+                                </span>
+                                <h2 id="previewTitle" class="preview-title mb-2">
+                                    <%= blog.blogTitle %>
+                                </h2>
+                                <div id="previewContent" class="preview-content text-muted">
+                                    <%= blog.blogContent %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <%- include('footer') %>
+
+        <!-- JS for Live Preview -->
+        <script>
+            const blogTitle = document.getElementById('blogTitle');
+            const blogCategory = document.getElementById('blogCategory');
+            const blogContent = document.getElementById('blogContent');
+            const blogImage = document.getElementById('blogImage');
+
+            const previewTitle = document.getElementById('previewTitle');
+            const previewCategory = document.getElementById('previewCategory');
+            const previewContent = document.getElementById('previewContent');
+            const previewImage = document.getElementById('previewImage');
+
+            blogTitle.addEventListener('input', () => {
+                previewTitle.textContent = blogTitle.value || 'Your blog title will appear here';
+            });
+
+            blogCategory.addEventListener('change', () => {
+                previewCategory.textContent = blogCategory.value || 'Category';
+                // Optional: change badge color dynamically
+                const categoryColors = {
+                    technology: 'primary',
+                    lifestyle: 'success',
+                    business: 'warning',
+                    design: 'info',
+                    travel: 'danger',
+                    food: 'secondary',
+                    health: 'dark',
+                    education: 'light text-dark'
+                };
+                previewCategory.className = 'badge mb-2 bg-' + (categoryColors[blogCategory.value.toLowerCase()] || 'secondary');
+            });
+
+            blogContent.addEventListener('input', () => {
+                previewContent.textContent = blogContent.value || 'Your blog content will appear here as you type...';
+            });
+
+            blogImage.addEventListener('change', () => {
+                const file = blogImage.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = e => {
+                        previewImage.innerHTML = `<img src="${e.target.result}" class="img-fluid rounded image-fixed"  alt="Blog Image">`;
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    previewImage.innerHTML = `<div class="preview-placeholder text-center py-5 border rounded">
+                                        <i class="bi bi-image fs-2"></i>
+                                        <p>Image preview will appear here</p>
+                                  </div>`;
+                }
+            });
+        </script>
